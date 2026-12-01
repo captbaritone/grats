@@ -85,18 +85,6 @@ export const query = `
       "message": "Cannot return null for semantically non-nullable field.",
       "locations": [
         {
-          "line": 4,
-          "column": 5
-        }
-      ],
-      "path": [
-        "actuallyReturnsAsyncNull"
-      ]
-    },
-    {
-      "message": "Cannot return null for semantically non-nullable field.",
-      "locations": [
-        {
           "line": 6,
           "column": 7
         }
@@ -117,6 +105,18 @@ export const query = `
       "path": [
         "me",
         "notName"
+      ]
+    },
+    {
+      "message": "Cannot return null for semantically non-nullable field.",
+      "locations": [
+        {
+          "line": 4,
+          "column": 5
+        }
+      ],
+      "path": [
+        "actuallyReturnsAsyncNull"
       ]
     }
   ],
