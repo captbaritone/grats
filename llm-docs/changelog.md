@@ -14,6 +14,10 @@ Errors about your configuration are now reported at the place in `tsconfig.json`
 
 This also covers the config as a whole: a config which can't be parsed is reported at the syntax error in whichever file in the `extends` chain has one, an `extends` naming a config which can't be found is reported at that name, and a project without any GraphQL types is reported at the `include` or `files` which chooses the files Grats reads.
 
+### Sync resolvers stay sync with `strictSemanticNullability`
+
+The runtime check Grats adds to semantically non-null fields no longer makes them async. A field whose resolver returns a value, including a field with no resolver, now resolves synchronously. Before, every such field returned a Promise, so graphql-js completed it on its slower async path.
+
 ### `@semanticNonNull` follows GAP-49
 
 With [`strictSemanticNullability`](./guides/strict-semantic-nullability.md) enabled, the `@semanticNonNull` directive Grats defines now matches [GAP-49](https://gaps.graphql.org/GAP-49/draft/): its `levels` argument is typed `[Int!]!` rather than `[Int]`.

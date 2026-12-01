@@ -66,10 +66,10 @@ type User {
 
 ```ts
 import { GraphQLSchema, GraphQLDirective, DirectiveLocation, GraphQLNonNull, GraphQLList, GraphQLInt, specifiedDirectives, GraphQLObjectType, GraphQLString, defaultFieldResolver } from "graphql";
-async function assertNonNull<T>(value: T | Promise<T>): Promise<T> {
-    const awaited = await value;
-    if (awaited == null) throw new Error("Cannot return null for semantically non-nullable field.");
-    return awaited;
+function assertNonNull<T>(value: T | PromiseLike<T>): T | PromiseLike<T> {
+    if (value == null) throw new Error("Cannot return null for semantically non-nullable field.");
+    if (typeof (value as PromiseLike<T>).then === "function") return (value as PromiseLike<T>).then(assertNonNull);
+    return value;
 }
 export function getSchema(): GraphQLSchema {
     const UserType: GraphQLObjectType = new GraphQLObjectType({
