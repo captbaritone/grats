@@ -1,6 +1,6 @@
 //! For the fixtures in `src/tests/fixtures` and
 //! `src/tests/configParserFixtures`, each fixture is transformed and the result
-//! compared to its `.expected.md` file.
+//! compared to its `.expected.md` file. A `.js` fixture is written in Flow.
 //!
 //! For the fixtures in `src/tests/integrationFixtures`, this generates the
 //! schema of each `index.ts` and compares it to the generated files in its
@@ -50,7 +50,7 @@ const CONFIG_SCHEMA: &str = "grats-rs/crates/grats/grats-config-schema.json";
 /// The fixtures transformed by each kind of transformer.
 #[derive(Clone, Copy)]
 enum Kind {
-    /// `.ts` files, whose schema is built.
+    /// `.ts` files, and `.js` files written in Flow, whose schema is built.
     Schema,
     /// `.json` files, which are Grats configs.
     Config,
@@ -64,7 +64,7 @@ enum Kind {
 impl Kind {
     fn is_test_file(self, file_name: &str) -> bool {
         match self {
-            Kind::Schema => file_name.ends_with(".ts"),
+            Kind::Schema => file_name.ends_with(".ts") || file_name.ends_with(".js"),
             Kind::Config => file_name.ends_with(".json"),
             Kind::Integration => file_name == "index.ts" || file_name.ends_with("/index.ts"),
             Kind::Snippet => file_name.ends_with(".grats.ts"),
@@ -282,9 +282,10 @@ fn test_fixture(
             fixture.replacen(".invalid", "", 1)
         ))
     } else if !is_invalid_test && actual_has_error {
+        let extension = format!(".{file_type}");
         Some(format!(
             "Test produced error but missing \".invalid\" in name. Fix: rename to \"{}\" or fix the error.",
-            fixture.replacen(".ts", ".invalid.ts", 1)
+            fixture.replacen(&extension, &format!(".invalid{extension}"), 1)
         ))
     } else {
         None
@@ -512,11 +513,14 @@ fn config_error_report(code: &str, error: ConfigError, located: bool) -> Markdow
 }
 
 fn transform_schema(code: &str, fixture_path: &str) -> TransformerResult {
-    let defaults = json!({
+    let mut defaults = json!({
         "nullableByDefault": true,
         "schemaHeader": null,
         "tsSchemaHeader": null,
     });
+    if fixture_path.ends_with(".js") {
+        defaults["language"] = json!("flow");
+    }
     let config = validate_grats_options(Some(&with_test_options(defaults, code)))
         .map_err(|error| config_error_report(code, error, false))?
         .config;

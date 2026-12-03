@@ -62,6 +62,7 @@ module.exports = defineConfig([
   globalIgnores([
     "**/dist",
     "src/tests/fixtures/**/*.ts",
+    "src/tests/fixtures/**/*.js",
     "src/tests/integrationFixtures/**/*.ts",
     "website/build/*",
     "website/**/*.grats.ts",

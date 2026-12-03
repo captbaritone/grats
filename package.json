@@ -47,7 +47,15 @@
     "typescript": "5.9.2"
   },
   "prettier": {
-    "trailingComma": "all"
+    "trailingComma": "all",
+    "overrides": [
+      {
+        "files": "src/tests/fixtures/flow/**/*.js",
+        "options": {
+          "parser": "flow"
+        }
+      }
+    ]
   },
   "packageManager": "pnpm@10.15.1",
   "engines": {

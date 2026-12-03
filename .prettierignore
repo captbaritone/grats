@@ -8,6 +8,11 @@ website/.docusaurus
 website/build
 src/tests/fixtures/user_error/InvalidSyntax.invalid.ts
 src/tests/fixtures/user_error/MultipleSyntaxErrors.invalid.ts
+src/tests/fixtures/flow/SyntaxError.invalid.js
+# Flow syntax which Prettier's Flow parser predates. It would rewrite
+# `readonly name` as `-name`.
+src/tests/fixtures/flow/QuotedEnumMember.js
+src/tests/fixtures/flow/ReadonlyProperties.js
 **/schema.graphql
 **/schema.ts
 **/enums.ts

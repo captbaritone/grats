@@ -10,6 +10,7 @@ use clap::{CommandFactory, FromArgMatches, Parser, Subcommand};
 
 use crate::config_file::{Part, config_error};
 use crate::fix_fixable::{FixOptions, apply_fixes, with_fixes_fixed};
+use crate::grats_config::Language;
 use crate::host::Host;
 use crate::locate::locate_in_document;
 use crate::pipeline::{self, Compiled};
@@ -398,7 +399,10 @@ fn generated_files<'a>(outputs: &'a Outputs, project: &Project) -> Vec<Generated
         GeneratedFile {
             path: paths.ts_schema,
             contents: &outputs.ts_schema,
-            description: "TypeScript schema",
+            description: match config.language {
+                Language::TypeScript => "TypeScript schema",
+                Language::Flow => "Flow schema",
+            },
             option: "tsSchema",
         },
         GeneratedFile {

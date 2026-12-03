@@ -1,0 +1,4 @@
+{
+  "language": "flow",
+  "tsClientEnums": "./enums.ts"
+}

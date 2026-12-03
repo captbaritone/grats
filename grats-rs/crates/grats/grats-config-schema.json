@@ -73,6 +73,16 @@
       "type": "string",
       "default": ""
     },
+    "language": {
+      "description": "EXPERIMENTAL: THIS OPTION WILL BE RENAMED OR REMOVED IN A FUTURE RELEASE\n\nThe language of your source files: `\"typescript\"`, or `\"flow\"` to read\nJavaScript files as Flow.\n\nIn a Flow project, JavaScript files are part of the project, and Grats\nwrites the executable schema as JavaScript with Flow types. `tsSchema`\nthen defaults to `./schema.js`, and the default headers include\n`@flow`.",
+      "type": "string",
+      "enum": [
+        "typescript",
+        "flow"
+      ],
+      "default": "typescript",
+      "experimental": true
+    },
     "EXPERIMENTAL__emitMetadata": {
       "description": "EXPERIMENTAL: THIS OPTION WILL BE RENAMED OR REMOVED IN A FUTURE RELEASE\n\nEmit a JSON file alongside the generated schema file containing\nmetadata about the resolvers.",
       "type": "boolean",

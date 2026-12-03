@@ -4,6 +4,10 @@
 
 Changes in this section are not yet released. If you need access to these changes before we cut a release, check out our `@main` NPM releases. Each commit on the main branch is [published to NPM](https://www.npmjs.com/package/grats?activeTab=versions) under the `main` tag.
 
+### Experimental: Flow
+
+With the experimental `"language": "flow"` option, Grats reads your JavaScript files as Flow, with Flow's own parser, and writes the executable schema as JavaScript with Flow types, to `./schema.js` by default. The option will be renamed or removed in a future release.
+
 ### Resolver maps are typed with Grats' own type
 
 With `EXPERIMENTAL__emitResolverMap`, the generated `getResolverMap` now returns `GqlResolverMap`, a type exported by `grats`, rather than `IResolvers` from `@graphql-tools/utils`. The generated module no longer needs `@graphql-tools/utils` to type-check, and the map can still be passed to GraphQL Tools' `makeExecutableSchema`.

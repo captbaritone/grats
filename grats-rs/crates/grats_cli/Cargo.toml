@@ -10,7 +10,7 @@ name = "grats"
 path = "src/main.rs"
 
 [dependencies]
-grats.workspace = true
+grats = { workspace = true, features = ["flow"] }
 mimalloc = { version = "0.1", default-features = false }
 notify = "8.2.0"
 rustc-hash.workspace = true

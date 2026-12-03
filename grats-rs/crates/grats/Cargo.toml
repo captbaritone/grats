@@ -9,6 +9,7 @@ publish.workspace = true
 clap = { version = "4.6.7", default-features = false, features = ["std", "help", "usage", "error-context", "suggestions", "string", "derive"] }
 fast-glob = "1"
 graphql_js.workspace = true
+grats_flow = { workspace = true, optional = true }
 indexmap.workspace = true
 jsonc-parser = { version = "0.34.0", features = ["serde"] }
 oxc_allocator.workspace = true
@@ -26,3 +27,8 @@ schemars = "1.2.2"
 serde.workspace = true
 serde_json.workspace = true
 serde_path_to_error = "0.1.20"
+
+[features]
+# Reading Flow, with Flow's parser. The CLI has it, but not the WebAssembly
+# build, which the website's playground downloads.
+flow = ["dep:grats_flow"]
