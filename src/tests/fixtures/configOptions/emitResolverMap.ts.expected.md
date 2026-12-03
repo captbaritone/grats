@@ -104,7 +104,7 @@ type User {
 ### TypeScript
 
 ```ts
-import type { IResolvers } from "@graphql-tools/utils";
+import type { GqlResolverMap } from "grats";
 import { me as queryMeResolver, age as userAgeResolver } from "./emitResolverMap";
 import { defaultFieldResolver } from "graphql";
 function assertNonNull<T>(value: T | PromiseLike<T>): T | PromiseLike<T> {
@@ -112,7 +112,7 @@ function assertNonNull<T>(value: T | PromiseLike<T>): T | PromiseLike<T> {
     if (typeof (value as PromiseLike<T>).then === "function") return (value as PromiseLike<T>).then(assertNonNull);
     return value;
 }
-export function getResolverMap(): IResolvers {
+export function getResolverMap(): GqlResolverMap {
     return {
         Query: { me() {
             return assertNonNull(queryMeResolver());

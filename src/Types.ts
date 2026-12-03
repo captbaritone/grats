@@ -16,6 +16,27 @@ export type ID = string;
 export type GqlInfo = GraphQLResolveInfo;
 
 /**
+ * The resolver map which Grats generates with the
+ * `EXPERIMENTAL__emitResolverMap` option: the resolvers of the fields which
+ * need one, by type name and then field name. Each takes the field's source
+ * object, arguments, context and info, like a graphql-js resolver. A field
+ * which isn't listed resolves to the property of the same name on its
+ * source object.
+ *
+ * It can be passed to GraphQL Tools' `makeExecutableSchema` as `resolvers`.
+ */
+export type GqlResolverMap = {
+  [typeName: string]: {
+    [fieldName: string]: (
+      source: any,
+      args: any,
+      context: any,
+      info: any,
+    ) => unknown;
+  };
+};
+
+/**
  * A GraphQL Scalar type definition with custom serialization and parsing
  * functions.
  *
