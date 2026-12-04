@@ -19,6 +19,9 @@
 //! - Imports within namespaces and `declare module "x"` blocks aren't
 //!   followed. JavaScript files are followed only with `allowJs`, and never
 //!   in `node_modules`.
+//! - In a Haste project, an import of a module name rather than a path
+//!   imports the root file of that name (see `crate::haste`). Other module
+//!   names resolve as packages.
 //! - Whether a file is a module is decided from its top-level statements
 //!   and its extension, as with `moduleDetection: "auto"` without a
 //!   `package.json` `type`, and without looking for `import.meta` or JSX.
@@ -50,6 +53,8 @@ use oxc_span::SourceType;
 use rustc_hash::{FxHashMap, FxHashSet};
 
 use crate::files::{Files, ParsedFile};
+use crate::grats_config::ModuleSystem;
+use crate::haste;
 use crate::host::{FileKind, Host};
 use crate::utils::path;
 
@@ -86,8 +91,13 @@ pub struct Program<'a> {
 }
 
 impl<'a> Program<'a> {
-    pub fn new(files: &'a Files<'a>, host: Arc<dyn Host>, options: &ProgramOptions) -> Self {
-        let mut builder = Builder::new(files, host, options);
+    pub fn new(
+        files: &'a Files<'a>,
+        host: Arc<dyn Host>,
+        options: &ProgramOptions,
+        module_system: ModuleSystem,
+    ) -> Self {
+        let mut builder = Builder::new(files, host, options, module_system);
         for root_name in &options.root_names {
             builder.add_root(root_name);
         }
@@ -242,10 +252,26 @@ struct Builder<'p, 'a> {
     resolutions: FxHashMap<String, FxHashMap<String, Option<String>>>,
     /// By the containing directory, specifier and mode.
     module_resolutions: FxHashMap<(String, String, Mode), Option<String>>,
+    /// In a Haste project, the root files by their module names.
+    haste_modules: Option<FxHashMap<&'p str, &'p str>>,
 }
 
 impl<'p, 'a> Builder<'p, 'a> {
-    fn new(files: &'a Files<'a>, host: Arc<dyn Host>, options: &'p ProgramOptions) -> Self {
+    fn new(
+        files: &'a Files<'a>,
+        host: Arc<dyn Host>,
+        options: &'p ProgramOptions,
+        module_system: ModuleSystem,
+    ) -> Self {
+        let haste_modules = (module_system == ModuleSystem::Haste).then(|| {
+            let mut modules = FxHashMap::default();
+            for root_name in &options.root_names {
+                modules
+                    .entry(haste::module_name(root_name))
+                    .or_insert(root_name.as_str());
+            }
+            modules
+        });
         Builder {
             files,
             resolvers: Resolvers::new(host, options),
@@ -254,6 +280,7 @@ impl<'p, 'a> Builder<'p, 'a> {
             source_files: Vec::new(),
             resolutions: FxHashMap::default(),
             module_resolutions: FxHashMap::default(),
+            haste_modules,
         }
     }
 
@@ -317,6 +344,12 @@ impl<'p, 'a> Builder<'p, 'a> {
         specifier: &str,
         mode: Mode,
     ) -> Option<String> {
+        if let Some(haste_modules) = &self.haste_modules
+            && haste::is_module_name(specifier)
+            && let Some(module) = haste_modules.get(specifier)
+        {
+            return Some(module.to_string());
+        }
         let directory = path::dirname(containing_file).to_string();
         let resolvers = &self.resolvers;
         self.module_resolutions

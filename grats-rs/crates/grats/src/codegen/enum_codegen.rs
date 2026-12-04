@@ -20,6 +20,7 @@ pub fn codegen_enums(
         &allocator,
         destination,
         &config.import_module_specifier_ending,
+        config.module_system,
         grats_root,
     );
     // Collect all user-defined enum types (filter out built-in/introspection enums)

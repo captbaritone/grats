@@ -3,8 +3,8 @@
 ## Input
 
 ```js title="flow/ResolverMap.js"
-// {"EXPERIMENTAL__emitResolverMap": true}
-import type { ID } from "../../../Types";
+// {"moduleSystem": "haste", "EXPERIMENTAL__emitResolverMap": true}
+import type { ID } from "Types";
 
 /** @gqlType */
 export type User = {|
@@ -42,7 +42,7 @@ type User {
 
 ```ts
 import type { GqlResolverMap } from "grats";
-import { user as queryUserResolver, greeting as userGreetingResolver } from "./ResolverMap";
+import { user as queryUserResolver, greeting as userGreetingResolver } from "ResolverMap";
 export function getResolverMap(): GqlResolverMap {
     return {
         Query: { user(_source, args) {

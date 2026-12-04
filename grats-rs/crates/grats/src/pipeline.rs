@@ -79,7 +79,12 @@ pub fn run(
         let allocator = Allocator::default();
         let case_sensitive = program_options.use_case_sensitive_file_names;
         let files = Files::new(&allocator, &*host, sources, case_sensitive, config.language);
-        let program = Program::new(&files, Arc::clone(&host), program_options);
+        let program = Program::new(
+            &files,
+            Arc::clone(&host),
+            program_options,
+            config.module_system,
+        );
         let resolver = OxcNameResolver::new(&files, &program);
 
         let mut snapshot = extract(&program, config, grats_root)?;

@@ -82,6 +82,7 @@ impl<'s, 'd, 'a> Codegen<'s, 'd, 'a> {
                 allocator,
                 destination,
                 &config.import_module_specifier_ending,
+                config.module_system,
                 grats_root,
             ),
             resolvers: ResolverCodegen::new(resolvers),

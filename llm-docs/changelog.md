@@ -4,6 +4,10 @@
 
 Changes in this section are not yet released. If you need access to these changes before we cut a release, check out our `@main` NPM releases. Each commit on the main branch is [published to NPM](https://www.npmjs.com/package/grats?activeTab=versions) under the `main` tag.
 
+### Experimental: Haste
+
+With the experimental `"moduleSystem": "haste"` option, an import of a module name, such as `import type {User} from "User"`, imports the file in your project named `User.js`, wherever it is, and the executable schema imports your modules by their names. The option will be renamed or removed in a future release.
+
 ### Experimental: Flow
 
 With the experimental `"language": "flow"` option, Grats reads your JavaScript files as Flow, with Flow's own parser, and writes the executable schema as JavaScript with Flow types, to `./schema.js` by default. The option will be renamed or removed in a future release.

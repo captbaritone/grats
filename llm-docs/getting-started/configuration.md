@@ -132,6 +132,18 @@ Default: `"typescript"`
 
 * * *
 
+### "moduleSystem": string
+
+EXPERIMENTAL: THIS OPTION WILL BE RENAMED OR REMOVED IN A FUTURE RELEASE
+
+How your modules import each other: `"node"`, by relative paths and package names, or `"haste"`, by globally unique module names.
+
+With `"haste"`, importing a module name which isn't a relative path imports the file in your project whose name, without its extension, is that module name, and the executable schema imports your modules by their names. A module name which no file in your project has, such as a package's, is resolved as it would be with `"node"`.
+
+Default: `"node"`
+
+* * *
+
 ### "EXPERIMENTAL__emitMetadata": boolean
 
 EXPERIMENTAL: THIS OPTION WILL BE RENAMED OR REMOVED IN A FUTURE RELEASE

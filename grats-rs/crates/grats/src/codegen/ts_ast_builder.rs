@@ -18,6 +18,8 @@ use oxc_span::{SPAN, SourceType};
 use oxc_syntax::number::ToJsString;
 use rustc_hash::FxHashMap;
 
+use crate::grats_config::ModuleSystem;
+use crate::haste;
 use crate::utils::path;
 
 pub struct ImportSpecifier {
@@ -39,6 +41,8 @@ pub struct TsAstBuilder<'a> {
     statements: Vec<Statement<'a>>,
     destination: String,
     import_module_specifier_ending: String,
+    /// Whether user modules are imported by their paths or their names.
+    module_system: ModuleSystem,
     /// The absolute path which the module paths of imports are relative to.
     grats_root: String,
 }
@@ -62,6 +66,7 @@ impl<'a> TsAstBuilder<'a> {
         allocator: &'a Allocator,
         destination: &str,
         import_module_specifier_ending: &str,
+        module_system: ModuleSystem,
         grats_root: &str,
     ) -> Self {
         TsAstBuilder {
@@ -73,6 +78,7 @@ impl<'a> TsAstBuilder<'a> {
             statements: Vec::new(),
             destination: destination.to_string(),
             import_module_specifier_ending: import_module_specifier_ending.to_string(),
+            module_system,
             grats_root: grats_root.to_string(),
         }
     }
@@ -283,11 +289,16 @@ impl<'a> TsAstBuilder<'a> {
         is_type_only: bool,
     ) {
         let abs = path::resolve(&self.grats_root, ts_module_path);
-        let relative = replace_ext(
-            &path::relative(path::dirname(&self.destination), &abs),
-            &self.import_module_specifier_ending,
-        );
-        let module_path = format!("./{}", normalize_relative_path_to_posix(&relative));
+        let module_path = match self.module_system {
+            ModuleSystem::Node => {
+                let relative = replace_ext(
+                    &path::relative(path::dirname(&self.destination), &abs),
+                    &self.import_module_specifier_ending,
+                );
+                format!("./{}", normalize_relative_path_to_posix(&relative))
+            }
+            ModuleSystem::Haste => haste::module_name(&abs).to_string(),
+        };
         match export_name {
             None => self.import_default(&module_path, local_name),
             Some(export_name) => self.import(
