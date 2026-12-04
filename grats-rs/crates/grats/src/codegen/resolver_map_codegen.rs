@@ -9,6 +9,9 @@ use crate::codegen::ts_ast_builder::{ImportSpecifier, TsAstBuilder};
 use crate::grats_config::GratsConfig;
 use crate::metadata::{FieldDefinition, Metadata};
 
+/// The type of the resolver map, which the `grats` package exports.
+const RESOLVER_MAP_TYPE_NAME: &str = "GqlResolverMap";
+
 /// EXPERIMENTAL!
 ///
 /// Codegen for a GraphQL Tools style resolver map. This is an alternative to
@@ -59,19 +62,18 @@ impl<'a> AsMut<TsAstBuilder<'a>> for Codegen<'_, '_, 'a> {
 
 impl<'s, 'a> Codegen<'s, '_, 'a> {
     fn resolver_map_export(&mut self) {
-        // I'm not crazy about this. One of Grats' design goals is to be as tightly
-        // coupled to just TypeScript and GraphQL JS. Ideally we would not do
-        // _anything_ coupled to other libraries but instead provide a way for users
-        // to do this themselves.
+        // Typed with Grats' own type, rather than GraphQL Tools', so the map
+        // doesn't depend on any library but Grats. It's still assignable to
+        // GraphQL Tools' `IResolvers`.
         self.ts.import(
-            "@graphql-tools/utils",
+            "grats",
             vec![ImportSpecifier {
-                name: "IResolvers".to_string(),
+                name: RESOLVER_MAP_TYPE_NAME.to_string(),
                 r#as: None,
                 is_type_only: true,
             }],
         );
-        let return_type = self.ts.type_reference("IResolvers", vec![]);
+        let return_type = self.ts.type_reference(RESOLVER_MAP_TYPE_NAME, vec![]);
         let body = TsAstBuilder::create_block_with_scope(self, |this| {
             let resolver_map = this.resolver_map();
             let statement = this.ts.return_statement(resolver_map);
