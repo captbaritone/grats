@@ -1,5 +1,5 @@
-// {"EXPERIMENTAL__emitResolverMap": true}
-import type { ID } from "../../../Types";
+// {"moduleSystem": "haste", "EXPERIMENTAL__emitResolverMap": true}
+import type { ID } from "Types";
 
 /** @gqlType */
 export type User = {|

@@ -13,6 +13,7 @@ pub mod files;
 pub mod fix_fixable;
 pub mod graphql_constructor;
 pub mod grats_config;
+pub mod haste;
 pub mod host;
 pub mod interface_graph;
 pub mod jsdoc;

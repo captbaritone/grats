@@ -83,6 +83,16 @@
       "default": "typescript",
       "experimental": true
     },
+    "moduleSystem": {
+      "description": "EXPERIMENTAL: THIS OPTION WILL BE RENAMED OR REMOVED IN A FUTURE RELEASE\n\nHow your modules import each other: `\"node\"`, by relative paths and\npackage names, or `\"haste\"`, by globally unique module names.\n\nWith `\"haste\"`, importing a module name which isn't a relative path\nimports the file in your project whose name, without its extension, is\nthat module name, and the executable schema imports your modules by\ntheir names. A module name which no file in your project has, such as\na package's, is resolved as it would be with `\"node\"`.",
+      "type": "string",
+      "enum": [
+        "node",
+        "haste"
+      ],
+      "default": "node",
+      "experimental": true
+    },
     "EXPERIMENTAL__emitMetadata": {
       "description": "EXPERIMENTAL: THIS OPTION WILL BE RENAMED OR REMOVED IN A FUTURE RELEASE\n\nEmit a JSON file alongside the generated schema file containing\nmetadata about the resolvers.",
       "type": "boolean",

@@ -88,6 +88,18 @@ pub struct GratsConfig {
     pub language: Language,
     /// EXPERIMENTAL: THIS OPTION WILL BE RENAMED OR REMOVED IN A FUTURE RELEASE
     ///
+    /// How your modules import each other: `"node"`, by relative paths and
+    /// package names, or `"haste"`, by globally unique module names.
+    ///
+    /// With `"haste"`, importing a module name which isn't a relative path
+    /// imports the file in your project whose name, without its extension, is
+    /// that module name, and the executable schema imports your modules by
+    /// their names. A module name which no file in your project has, such as
+    /// a package's, is resolved as it would be with `"node"`.
+    #[schemars(extend("experimental" = true))]
+    pub module_system: ModuleSystem,
+    /// EXPERIMENTAL: THIS OPTION WILL BE RENAMED OR REMOVED IN A FUTURE RELEASE
+    ///
     /// Emit a JSON file alongside the generated schema file containing
     /// metadata about the resolvers.
     #[serde(rename = "EXPERIMENTAL__emitMetadata")]
@@ -134,6 +146,7 @@ impl Default for GratsConfig {
             ),
             import_module_specifier_ending: String::new(),
             language: Language::default(),
+            module_system: ModuleSystem::default(),
             experimental_emit_metadata: false,
             experimental_emit_resolver_map: false,
         }
@@ -148,6 +161,22 @@ pub enum Language {
     #[default]
     TypeScript,
     Flow,
+}
+
+/// How a project's modules import each other: `Node`, by relative paths and
+/// package names, resolved like TypeScript's `moduleResolution: "bundler"`,
+/// or `Haste`, by globally unique module names, each the name of a file
+/// without its extension.
+///
+/// The variants have no docs of their own, since those would make their
+/// schema a `oneOf`, which the website doesn't render.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "lowercase")]
+#[schemars(inline)]
+pub enum ModuleSystem {
+    #[default]
+    Node,
+    Haste,
 }
 
 // The defaults of `tsSchema` and the headers in a Flow project, which differ
@@ -300,7 +329,7 @@ fn add_flow_defaults(options: &mut serde_json::Map<String, Value>) {
     }
 }
 
-/// Checks for options which conflict with `language`.
+/// Checks for options which conflict with `language` or `moduleSystem`.
 fn check_compatibility(config: &GratsConfig) -> Result<(), ConfigError> {
     let error = |key: &str, message: String| ConfigError {
         path: vec![key.to_string()],
@@ -335,6 +364,14 @@ fn check_compatibility(config: &GratsConfig) -> Result<(), ConfigError> {
                 ));
             }
         }
+    }
+    if config.module_system == ModuleSystem::Haste
+        && !config.import_module_specifier_ending.is_empty()
+    {
+        return Err(error(
+            "importModuleSpecifierEnding",
+            "`importModuleSpecifierEnding` can't be set when `moduleSystem` is `\"haste\"`, since Grats imports modules by their names.".to_string(),
+        ));
     }
     Ok(())
 }

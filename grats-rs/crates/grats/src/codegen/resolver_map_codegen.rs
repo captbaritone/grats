@@ -35,6 +35,7 @@ pub fn resolver_map_codegen(
             &allocator,
             destination,
             &config.import_module_specifier_ending,
+            config.module_system,
             grats_root,
         ),
         resolvers: ResolverCodegen::new(resolvers),
