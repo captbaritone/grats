@@ -172,6 +172,11 @@ jobs:
         run: |
           rustup toolchain install
           rustup target add ${{ matrix.target }}
+      - name: Allow long paths
+        # Cargo checks out the whole of Flow's repository for `flow_parser`, and
+        # some of its paths are longer than Windows allows by default.
+        if: runner.os == 'Windows'
+        run: git config --global core.longpaths true
       - name: Install musl
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y musl-tools

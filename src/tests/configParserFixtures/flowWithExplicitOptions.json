@@ -1,0 +1,5 @@
+{
+  "language": "flow",
+  "tsSchemaHeader": "/** @generated */",
+  "tsClientEnums": "./enums.js"
+}

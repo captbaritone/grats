@@ -2,6 +2,10 @@
 //! (see `crate::program`). Each file is parsed once and shared by everything
 //! which reads it: the program's file walk, the extractor and the name
 //! resolver. Semantic analysis only runs on the files that need it.
+//!
+//! In a Flow project, JavaScript files are parsed as Flow, and read as the
+//! TypeScript which `grats_flow` translates them to. Only builds with the
+//! `flow` feature can read Flow.
 
 use std::cell::{OnceCell, RefCell};
 use std::rc::Rc;
@@ -15,6 +19,7 @@ use oxc_semantic::{NodeId, Semantic, SemanticBuilder};
 use oxc_span::{GetSpan, SourceType, Span};
 use rustc_hash::FxHashMap;
 
+use crate::grats_config::Language;
 use crate::host::Host;
 use crate::jsdoc::JSDocIndex;
 use crate::source_table::SourceTable;
@@ -25,6 +30,8 @@ pub struct Files<'a> {
     pub sources: &'a SourceTable,
     /// Whether paths which differ only in case name different files.
     use_case_sensitive_file_names: bool,
+    /// Whether JavaScript files are parsed as Flow.
+    language: Language,
     /// The files loaded so far, by their key (see `key`), or `None` if a
     /// path couldn't be read.
     files: RefCell<FxHashMap<String, Option<Rc<ParsedFile<'a>>>>>,
@@ -60,18 +67,28 @@ pub struct SyntaxError {
     pub message: String,
 }
 
+/// What parsing a file's text produces.
+struct Parsed<'a> {
+    program: &'a Program<'a>,
+    tokens: &'a [Token],
+    source_type: SourceType,
+    syntax_errors: Vec<SyntaxError>,
+}
+
 impl<'a> Files<'a> {
     pub fn new(
         allocator: &'a Allocator,
         host: &'a dyn Host,
         sources: &'a SourceTable,
         use_case_sensitive_file_names: bool,
+        language: Language,
     ) -> Self {
         Files {
             allocator,
             host,
             sources,
             use_case_sensitive_file_names,
+            language,
             files: RefCell::new(FxHashMap::default()),
             source_paths: RefCell::new(FxHashMap::default()),
         }
@@ -136,6 +153,36 @@ impl<'a> Files<'a> {
         is_module: impl FnOnce(&Program<'a>, SourceType) -> bool,
     ) -> ParsedFile<'a> {
         let text = self.allocator.alloc_str(text);
+        let is_javascript = SourceType::from_path(path).is_ok_and(|kind| kind.is_javascript());
+        let Parsed {
+            program,
+            tokens,
+            source_type,
+            syntax_errors,
+        } = if is_javascript && self.language == Language::Flow {
+            self.parse_flow(text)
+        } else {
+            self.parse_typescript(path, text)
+        };
+        ParsedFile {
+            source,
+            path: path.to_string(),
+            text,
+            source_type,
+            is_module: is_module(program, source_type),
+            is_declaration_file: source_type.is_typescript_definition(),
+            program,
+            tokens,
+            offsets: Utf16Offsets::new(text),
+            syntax_errors,
+            semantic: OnceCell::new(),
+            names: OnceCell::new(),
+            jsdoc: OnceCell::new(),
+        }
+    }
+
+    /// Parses a TypeScript or JavaScript file with oxc.
+    fn parse_typescript(&self, path: &str, text: &'a str) -> Parsed<'a> {
         let mut source_type = SourceType::from_path(path).unwrap_or_else(|_| SourceType::ts());
         // Like `getLanguageVariant`, JavaScript files may contain JSX.
         if source_type.is_javascript() {
@@ -161,23 +208,39 @@ impl<'a> Files<'a> {
                 }
             })
             .collect();
-        let program = self.allocator.alloc(parsed.program);
-        let tokens = self.allocator.alloc(parsed.tokens);
-        ParsedFile {
-            source,
-            path: path.to_string(),
-            text,
+        Parsed {
+            program: self.allocator.alloc(parsed.program),
+            tokens: self.allocator.alloc(parsed.tokens),
             source_type,
-            is_module: is_module(program, source_type),
-            is_declaration_file: source_type.is_typescript_definition(),
-            program,
-            tokens,
-            offsets: Utf16Offsets::new(text),
             syntax_errors,
-            semantic: OnceCell::new(),
-            names: OnceCell::new(),
-            jsdoc: OnceCell::new(),
         }
+    }
+
+    /// Parses a Flow file, as the TypeScript which `grats_flow` translates it
+    /// to. Its spans are still offsets into the Flow text.
+    #[cfg(feature = "flow")]
+    fn parse_flow(&self, text: &'a str) -> Parsed<'a> {
+        let parsed = grats_flow::parse(self.allocator, text);
+        Parsed {
+            source_type: parsed.program.source_type,
+            program: self.allocator.alloc(parsed.program),
+            tokens: self.allocator.alloc_slice_copy(&parsed.tokens),
+            syntax_errors: parsed
+                .errors
+                .into_iter()
+                .map(|error| SyntaxError {
+                    span: error.span,
+                    message: error.message,
+                })
+                .collect(),
+        }
+    }
+
+    /// Without the `flow` feature, the config check rejects `"language":
+    /// "flow"`, so no file is parsed as Flow.
+    #[cfg(not(feature = "flow"))]
+    fn parse_flow(&self, _text: &'a str) -> Parsed<'a> {
+        unreachable!("Expected the config check to reject Flow in a build without it.")
     }
 }
 

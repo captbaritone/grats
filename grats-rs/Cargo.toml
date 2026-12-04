@@ -8,8 +8,12 @@ license = "MIT"
 publish = false
 
 [workspace.dependencies]
+# Flow's parser, from the `rust_port` workspace of Flow's repository. It uses
+# an unstable feature, which `.cargo/config.toml` allows for it alone.
+flow_parser = { git = "https://github.com/meta/flow.git", rev = "7f1d8f3719e05e32909aa82e9edf290ca26171d1" }
 graphql_js = { path = "crates/graphql_js" }
 grats = { path = "crates/grats" }
+grats_flow = { path = "crates/grats_flow" }
 indexmap = { version = "2", features = ["serde"] }
 oxc_allocator = "0.152"
 oxc_ast = "0.152"

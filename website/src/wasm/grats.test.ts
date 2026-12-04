@@ -258,6 +258,17 @@ describe("compile", () => {
     assert.equal(diagnostic.formatted, `error: ${diagnostic.message}\n`);
   });
 
+  test("can't read Flow, which it's built without", () => {
+    const [diagnostic, ...rest] = expectDiagnostics(
+      compile("", { language: "flow" }),
+    );
+    assert.deepEqual(rest, []);
+    assert.equal(
+      diagnostic.message,
+      "Invalid Grats config: This build of Grats can't read Flow, so `language` can't be `\"flow\"`.",
+    );
+  });
+
   test("recovers from a crash", () => {
     assert.throws(
       () => grats.compile({} as CompileRequest),

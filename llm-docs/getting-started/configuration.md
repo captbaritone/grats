@@ -120,6 +120,18 @@ Default: `""`
 
 * * *
 
+### "language": string
+
+EXPERIMENTAL: THIS OPTION WILL BE RENAMED OR REMOVED IN A FUTURE RELEASE
+
+The language of your source files: `"typescript"`, or `"flow"` to read JavaScript files as Flow.
+
+In a Flow project, JavaScript files are part of the project, and Grats writes the executable schema as JavaScript with Flow types. `tsSchema` then defaults to `./schema.js`, and the default headers include `@flow`.
+
+Default: `"typescript"`
+
+* * *
+
 ### "EXPERIMENTAL__emitMetadata": boolean
 
 EXPERIMENTAL: THIS OPTION WILL BE RENAMED OR REMOVED IN A FUTURE RELEASE

@@ -2,3 +2,9 @@
 # the Visual C++ Redistributable installed.
 [target.x86_64-pc-windows-msvc]
 rustflags = ["-C", "target-feature=+crt-static"]
+
+# Flow's parser (`flow_parser`) uses the unstable never type. Allow unstable
+# features when compiling that crate alone, so the rest of the workspace
+# keeps building with the stable toolchain in `rust-toolchain.toml`.
+[env]
+RUSTC_BOOTSTRAP = "flow_parser"

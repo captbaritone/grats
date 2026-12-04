@@ -6,7 +6,10 @@ Below is some guidance on how to work on this project. If you have any questions
 
 Grats is implemented in Rust (see `grats-rs/`), and its CLI is a native
 binary. To build, you need [rustup](https://rustup.rs), which installs the
-toolchain pinned in `grats-rs/rust-toolchain.toml`.
+toolchain pinned in `grats-rs/rust-toolchain.toml`. On Windows, also run
+`git config --global core.longpaths true`: Cargo checks out the whole of
+Flow's repository for its parser, and some of its paths are longer than Windows
+allows by default.
 
 `pnpm build` builds the binary for your platform, and the types which Grats
 projects import from `grats`.

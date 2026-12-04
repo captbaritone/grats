@@ -1,0 +1,4 @@
+{
+  "language": "flow",
+  "tsSchema": "./schema.ts"
+}

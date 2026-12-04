@@ -78,7 +78,7 @@ pub fn run(
     let (doc, types_with_typename) = {
         let allocator = Allocator::default();
         let case_sensitive = program_options.use_case_sensitive_file_names;
-        let files = Files::new(&allocator, &*host, sources, case_sensitive);
+        let files = Files::new(&allocator, &*host, sources, case_sensitive, config.language);
         let program = Program::new(&files, Arc::clone(&host), program_options);
         let resolver = OxcNameResolver::new(&files, &program);
 

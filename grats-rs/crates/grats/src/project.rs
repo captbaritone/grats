@@ -5,7 +5,8 @@
 //! Differences from TypeScript:
 //!
 //! - Only what Grats uses is read: `files`, `include`, `exclude`, `allowJs`
-//!   and `checkJs`, `outDir` and `declarationDir`, the `paths`, `baseUrl` and
+//!   and `checkJs` (which a Flow project ignores, its JavaScript files being
+//!   its source), `outDir` and `declarationDir`, the `paths`, `baseUrl` and
 //!   `rootDirs` which imports resolve with (see `crate::program`), and the
 //!   `grats` key. Nothing else is validated, so errors elsewhere in the
 //!   config aren't reported, and neither is a config which includes no
@@ -28,7 +29,7 @@ use serde_json::Value;
 
 use crate::config_file::{ConfigFile, Part, config_error};
 use crate::errors::ts_config_not_found;
-use crate::grats_config::{GratsConfig, validate_grats_options};
+use crate::grats_config::{GratsConfig, Language, validate_grats_options};
 use crate::host::{FileKind, Host};
 use crate::program::{HostFileSystem, ProgramOptions};
 use crate::source_table::SourceTable;
@@ -108,7 +109,8 @@ pub fn load_project(
 
     // Like `getAllowJSCompilerOption`.
     let options = &tsconfig.compiler_options;
-    let allow_js = options.allow_js.or(options.check_js).unwrap_or(false);
+    let allow_js = validated.config.language == Language::Flow
+        || options.allow_js.or(options.check_js).unwrap_or(false);
     Ok(Project {
         config_path: config_path.to_string(),
         config: validated.config,

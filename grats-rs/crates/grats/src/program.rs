@@ -57,7 +57,8 @@ use crate::utils::path;
 #[derive(Debug, Clone)]
 pub struct ProgramOptions {
     pub root_names: Vec<String>,
-    /// Whether imported JavaScript files are part of the program.
+    /// Whether imported JavaScript files are part of the program, as they
+    /// always are in a Flow project.
     pub allow_js: bool,
     /// The `tsconfig.json` whose `paths`, `baseUrl` and `rootDirs` apply to
     /// imports, if any.
