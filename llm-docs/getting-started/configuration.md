@@ -110,6 +110,16 @@ Default:
 
 * * *
 
+### "signGeneratedFiles": boolean
+
+Should Grats sign the files it generates, so tools can tell that they were generated and whether they were edited by hand since?
+
+If enabled, Grats adds a comment holding a SignedSource signature, as written by the `signedsource` npm package and Relay's compiler, to the top of the GraphQL schema, the executable schema and the enums module. The signature is a hash of the whole file, including its header. It doesn't change the `EXPERIMENTAL__emitMetadata` JSON file.
+
+Default: `false`
+
+* * *
+
 ### "importModuleSpecifierEnding": string
 
 This option allows you to configure an extension that will be appended to the end of all import paths in the generated TypeScript schema file.

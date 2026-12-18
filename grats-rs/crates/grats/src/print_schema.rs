@@ -11,6 +11,7 @@ use crate::codegen::resolver_map_codegen::resolver_map_codegen;
 use crate::codegen::schema_codegen::codegen;
 use crate::grats_config::GratsConfig;
 use crate::metadata::Metadata;
+use crate::signed_source;
 
 /// The absolute paths the TypeScript outputs will be written to, which the
 /// module paths they import are relative to.
@@ -33,7 +34,8 @@ pub struct Outputs {
 }
 
 /// Prints code for a TypeScript module that exports a GraphQLSchema.
-/// Includes the user-defined (or default) header comment if provided.
+/// Includes the user-defined (or default) header comment if provided, and
+/// signs the file if `signGeneratedFiles` is set.
 pub fn print_executable_schema(
     schema: &GraphQLSchema,
     resolvers: &Metadata,
@@ -46,11 +48,13 @@ pub fn print_executable_schema(
     } else {
         codegen(schema, resolvers, config, destination, grats_root)
     };
-    format_header(config.ts_schema_header.as_deref(), &code)
+    let file = format_header(config.ts_schema_header.as_deref(), &code);
+    sign_if_enabled(config, file, "//")
 }
 
 /// Prints TypeScript code for a module that exports all enums.
-/// Includes the user-defined (or default) header comment if provided.
+/// Includes the user-defined (or default) header comment if provided, and
+/// signs the file if `signGeneratedFiles` is set.
 pub fn print_enums_module(
     schema: &GraphQLSchema,
     config: &GratsConfig,
@@ -58,14 +62,17 @@ pub fn print_enums_module(
     grats_root: &str,
 ) -> String {
     let code = codegen_enums(schema, config, destination, grats_root);
-    format_header(config.ts_client_enums_header.as_deref(), &code)
+    let file = format_header(config.ts_client_enums_header.as_deref(), &code);
+    sign_if_enabled(config, file, "//")
 }
 
 /// Prints SDL, potentially omitting directives depending upon the config.
-/// Includes the user-defined (or default) header comment if provided.
+/// Includes the user-defined (or default) header comment if provided, and
+/// signs the file if `signGeneratedFiles` is set.
 pub fn print_grats_sdl(doc: &DocumentNode, config: &GratsConfig) -> String {
     let sdl = print_sdl_without_metadata(doc);
-    format_header(config.schema_header.as_deref(), &sdl) + "\n"
+    let file = format_header(config.schema_header.as_deref(), &sdl) + "\n";
+    sign_if_enabled(config, file, "#")
 }
 
 /// Prints the resolver metadata like `JSON.stringify(resolvers, null, 2)`.
@@ -92,6 +99,16 @@ fn is_built_in_scalar(def: &DefinitionNode) -> bool {
     specified_scalar_types()
         .iter()
         .any(|scalar| scalar.name == def.name.value)
+}
+
+/// Signs the file's final text if the config's `signGeneratedFiles` asks for
+/// it. `line_comment` starts a comment in the file's language.
+fn sign_if_enabled(config: &GratsConfig, file: String, line_comment: &str) -> String {
+    if config.sign_generated_files {
+        signed_source::sign(&file, line_comment)
+    } else {
+        file
+    }
 }
 
 fn format_header(header: Option<&str>, code: &str) -> String {

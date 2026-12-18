@@ -115,6 +115,14 @@ export class GratsWorker extends TypeScriptWorker {
     });
   }
 
+  // Trims an output for display, unless it's signed: its signature covers
+  // its exact text, trailing newline included.
+  _trimUnlessSigned(output: string): string {
+    return this._gratsConfig.signGeneratedFiles === true
+      ? output
+      : output.trim();
+  }
+
   // Grats' diagnostics in the editor's text.
   async _mainFileDiagnostics(fileName: string): Promise<Diagnostic[]> {
     if (fileName !== this.getMainFileName()) {
@@ -205,7 +213,7 @@ export class GratsWorker extends TypeScriptWorker {
     if (result.kind === "ERROR") {
       return this.formatErrors(result.err, "# ");
     }
-    return result.value.outputs.graphqlSchema.trim();
+    return this._trimUnlessSigned(result.value.outputs.graphqlSchema);
   }
 
   async getResolverSignatures(): Promise<string> {
@@ -223,7 +231,7 @@ export class GratsWorker extends TypeScriptWorker {
     if (result.kind === "ERROR") {
       return this.formatErrors(result.err, "// ");
     }
-    return result.value.outputs.tsSchema.trim();
+    return this._trimUnlessSigned(result.value.outputs.tsSchema);
   }
 
   async getTsClientEnums(): Promise<string> {
@@ -232,7 +240,7 @@ export class GratsWorker extends TypeScriptWorker {
     if (result.kind === "ERROR") {
       return this.formatErrors(result.err, "// ");
     }
-    return result.value.outputs.tsClientEnums!.trim();
+    return this._trimUnlessSigned(result.value.outputs.tsClientEnums!);
   }
 
   async getResolverMap(): Promise<string> {
@@ -243,7 +251,7 @@ export class GratsWorker extends TypeScriptWorker {
     if (result.kind === "ERROR") {
       return this.formatErrors(result.err, "// ");
     }
-    return result.value.outputs.tsSchema.trim();
+    return this._trimUnlessSigned(result.value.outputs.tsSchema);
   }
 
   // The editor's code and the executable schema Grats generates for it,

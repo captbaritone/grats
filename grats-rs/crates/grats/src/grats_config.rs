@@ -68,6 +68,15 @@ pub struct GratsConfig {
     #[serde(deserialize_with = "long_string")]
     #[schemars(with = "Option<LongString>")]
     pub ts_client_enums_header: Option<String>,
+    /// Should Grats sign the files it generates, so tools can tell that they
+    /// were generated and whether they were edited by hand since?
+    ///
+    /// If enabled, Grats adds a comment holding a SignedSource signature, as
+    /// written by the `signedsource` npm package and Relay's compiler, to the
+    /// top of the GraphQL schema, the executable schema and the enums module.
+    /// The signature is a hash of the whole file, including its header. It
+    /// doesn't change the `EXPERIMENTAL__emitMetadata` JSON file.
+    pub sign_generated_files: bool,
     /// This option allows you to configure an extension that will be appended
     /// to the end of all import paths in the generated TypeScript schema file.
     ///
@@ -144,6 +153,7 @@ impl Default for GratsConfig {
                  */"
                 .to_string(),
             ),
+            sign_generated_files: false,
             import_module_specifier_ending: String::new(),
             language: Language::default(),
             module_system: ModuleSystem::default(),
