@@ -455,6 +455,7 @@ dependencies = [
  "grats_flow",
  "indexmap",
  "jsonc-parser",
+ "md5",
  "oxc_allocator",
  "oxc_ast",
  "oxc_ast_visit",
@@ -849,6 +850,12 @@ checksum = "52d3a9855747c17eaf4383823f135220716ab49bea5fbea7dd42cc9a92f8aa31"
 dependencies = [
  "logos-codegen",
 ]
+
+[[package]]
+name = "md5"
+version = "0.8.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7ebb8d8732c6a6df3d8f032a82911cfc747e00efb95cc46e8d0acd5b5b88570c"
 
 [[package]]
 name = "memchr"

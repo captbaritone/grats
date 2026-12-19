@@ -47,6 +47,7 @@ export function getDefaultPlaygroundConfig(): GratsConfig {
     schemaHeader: "",
     tsSchemaHeader: "",
     tsClientEnumsHeader: "",
+    signGeneratedFiles: false,
     importModuleSpecifierEnding: "",
     language: "typescript",
     moduleSystem: "node",

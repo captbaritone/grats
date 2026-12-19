@@ -26,6 +26,7 @@ pub mod print_schema;
 pub mod program;
 pub mod project;
 pub mod public_directives;
+pub mod signed_source;
 pub mod snapshot_refs;
 pub mod source_table;
 pub mod transforms;

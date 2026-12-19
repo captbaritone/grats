@@ -12,6 +12,7 @@ graphql_js.workspace = true
 grats_flow = { workspace = true, optional = true }
 indexmap.workspace = true
 jsonc-parser = { version = "0.34.0", features = ["serde"] }
+md5 = "0.8.1"
 oxc_allocator.workspace = true
 oxc_ast.workspace = true
 oxc_ast_visit.workspace = true

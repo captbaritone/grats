@@ -4,6 +4,10 @@
 
 Changes in this section are not yet released. If you need access to these changes before we cut a release, check out our `@main` NPM releases. Each commit on the main branch is [published to NPM](https://www.npmjs.com/package/grats?activeTab=versions) under the `main` tag.
 
+### Signed generated files
+
+With the new [`signGeneratedFiles`](./getting-started/configuration.md#signGeneratedFiles) option, Grats starts the GraphQL schema, the executable schema and the enums module it generates with a `@generated SignedSource<<…>>` comment, as written by the [`signedsource`](https://www.npmjs.com/package/signedsource) npm package and Relay's compiler. Tools which check SignedSource signatures can then tell these files are generated and whether they've been edited by hand since. It's off by default, so files are unchanged unless you enable it.
+
 ### Experimental: Haste
 
 With the experimental `"moduleSystem": "haste"` option, an import of a module name, such as `import type {User} from "User"`, imports the file in your project named `User.js`, wherever it is, and the executable schema imports your modules by their names. The option will be renamed or removed in a future release.
